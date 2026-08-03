@@ -1,0 +1,140 @@
+/* --- Globale Stile --- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: #050505; /* Fast schwarz */
+    color: #e0e0e0;
+    font-family: 'Roboto Mono', monospace; /* Monospace für Text */
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --- Container & Hauptlayout --- */
+.main-container {
+    width: 90%;
+    max-width: 800px;
+    height: 85vh;
+    background-color: #0a0a0a;
+    border: 2px solid #00d2ff; /* JARVIS-Blau */
+    border-radius: 15px;
+    box-shadow: 0 0 20px rgba(0, 210, 255, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* --- Header --- */
+header {
+    padding: 15px;
+    text-align: center;
+    border-bottom: 1px solid #00d2ff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    font-family: 'Orbitron', sans-serif;
+    color: #00d2ff;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+#status-indicator {
+    font-size: 0.9em;
+}
+
+#status-indicator.idle { color: #888; }
+#status-indicator.thinking { color: #ff9900; animation: pulse 1s infinite; }
+#status-indicator.listening { color: #ff3300; }
+
+/* --- Chat Bereich --- */
+#chat-container {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto; /* Scrollbar */
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Nachrichten-Stile */
+.message {
+    padding: 10px 15px;
+    border-radius: 10px;
+    max-width: 80%;
+    line-height: 1.5;
+}
+
+.message.user {
+    align-self: flex-end;
+    background-color: #00d2ff;
+    color: #000;
+}
+
+.message.jarvis {
+    align-self: flex-start;
+    background-color: #1a1a1a;
+    border: 1px solid #00d2ff;
+}
+
+/* --- Footer & Eingabe --- */
+footer {
+    padding: 15px;
+    border-top: 1px solid #00d2ff;
+    background-color: #0a0a0a;
+}
+
+.input-area {
+    display: flex;
+    gap: 10px;
+}
+
+input[type="text"], input[type="password"] {
+    flex: 1;
+    padding: 10px;
+    background-color: #111;
+    border: 1px solid #444;
+    color: #fff;
+    border-radius: 5px;
+    font-family: 'Roboto Mono', monospace;
+}
+
+input[type="text"]:focus, input[type="password"]:focus {
+    border-color: #00d2ff;
+    outline: none;
+}
+
+#api-key {
+    max-width: 150px; /* Kleinere Breite für Key */
+}
+
+button {
+    padding: 10px 20px;
+    border: 1px solid #00d2ff;
+    border-radius: 5px;
+    cursor: pointer;
+    background-color: transparent;
+    color: #00d2ff;
+    font-family: 'Orbitron', sans-serif;
+    text-transform: uppercase;
+    transition: background 0.3s, color 0.3s;
+}
+
+button:hover {
+    background-color: #00d2ff;
+    color: #000;
+}
+
+/* --- Animationen --- */
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
