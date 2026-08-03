@@ -1,0 +1,129 @@
+// --- Globale Variablen ---
+const chatContainer = document.getElementById('chat-container');
+const userInputField = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+const listenBtn = document.getElementById('listen-btn');
+const apiKeyInputField = document.getElementById('api-key');
+const statusIndicator = document.getElementById('status-indicator');
+
+// --- KI-Kofiguration (System-Prompt) ---
+const SYSTEM_PROMPT = "Du bist J.A.R.V.I.S., ein extrem intelligenter, höflicher und leicht ironischer KI-Assistent. Du antwortest präzise und hilfreich auf Deutsch. Dein Nutzer ist 'Sir'.";
+
+// --- Hilfsfunktion: Nachricht im Chat anzeigen ---
+function displayMessage(text, sender) {
+    const messageDiv = document.createElement('div');
+    messageDiv.classList.add('message', sender);
+    messageDiv.textContent = text;
+    chatContainer.appendChild(messageDiv);
+    // Automatisch nach unten scrollen
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+// --- Hilfsfunktion: Sprachausgabe (TTS) ---
+function speak(text) {
+    if ('speechSynthesis' in window) {
+        // Zuerst alle laufenden Ausgaben stoppen
+        window.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'de-DE'; // Deutsche Stimme
+        utterance.pitch = 1; // Tonhöhe
+        utterance.rate = 1.1; // Geschwindigkeit leicht erhöht
+        
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+// --- Hauptfunktion: Anfrage an die Gemini API senden ---
+async function askJarvis() {
+    const prompt = userInputField.value.trim();
+    const apiKey = apiKeyInputField.value.trim();
+
+    if (!prompt) return;
+    if (!apiKey) {
+        alert("Bitte gib zuerst einen kostenlosen Gemini API Key ein!");
+        return;
+    }
+
+    // Benutzernachricht anzeigen & Feld leeren
+    displayMessage(prompt, 'user');
+    userInputField.value = '';
+    statusIndicator.className = 'thinking';
+    statusIndicator.textContent = 'J.A.R.V.I.S. denkt nach...';
+
+    // Gemini API Request URL (wir nutzen gemini-2.5-flash, das ist kostenlos und schnell)
+    const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+    try {
+        const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                contents: [{
+                    parts: [{ text: `${SYSTEM_PROMPT}\n\nNutzer: ${prompt}\nJARVIS:` }]
+                }]
+            })
+        });
+
+        const data = await response.json();
+        
+        if (data.candidates && data.candidates[0].content.parts[0].text) {
+            const jarvisResponse = data.candidates[0].content.parts[0].text;
+            
+            // Antwort anzeigen & SPRECHEN
+            displayMessage(jarvisResponse, 'jarvis');
+            speak(jarvisResponse);
+            
+            statusIndicator.className = 'idle';
+            statusIndicator.textContent = 'Bereit...';
+        } else {
+            console.error("Unerwartete API Antwort:", data);
+            displayMessage("Entschuldigen Sie, Sir. Es gab ein Problem bei der Verarbeitung.", 'jarvis');
+        }
+
+    } catch (error) {
+        console.error("API Fehler:", error);
+        displayMessage("Sir, die Verbindung zum Zentralrechner wurde unterbrochen.", 'jarvis');
+        statusIndicator.className = 'idle';
+        statusIndicator.textContent = 'Fehler!';
+    }
+}
+
+// --- Spracherekenung (Web Speech API) ---
+if ('webkitSpeechRecognition' in window) {
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = 'de-DE';
+    recognition.continuous = false; // Stoppt nach einem Satz
+    recognition.interimResults = false; // Zeigt nur Endergebnisse
+
+    listenBtn.addEventListener('click', () => {
+        statusIndicator.className = 'listening';
+        statusIndicator.textContent = 'J.A.R.V.I.S. hört zu...';
+        recognition.start();
+    });
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        userInputField.value = transcript;
+        statusIndicator.className = 'idle';
+        statusIndicator.textContent = 'Bereit...';
+        askJarvis(); // Sofort senden
+    };
+
+    recognition.onerror = (event) => {
+        console.error("Spracherkennungsfehler:", event.error);
+        statusIndicator.className = 'idle';
+        statusIndicator.textContent = 'Fehler beim Hören!';
+    };
+} else {
+    listenBtn.style.display = 'none';
+    console.warn("Spracherkennung wird von diesem Browser nicht unterstützt.");
+}
+
+// --- Event Listeners für Buttons ---
+sendBtn.addEventListener('click', askJarvis);
+userInputField.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') askJarvis();
+});
